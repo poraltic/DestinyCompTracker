@@ -29,7 +29,16 @@ function CompetetiveStats() {
   const mobileLayout = screen.width <= 800;
   const regEx = new RegExp(/.+#\d{4}$/);
 
+  // Turn a failed Bungie request into a message the user can read.
+  const bungieErrorMessage = (error) =>
+    error?.response?.data?.Message || error?.message || "Unknown error";
+
   const gatherPlayerData = async (userBungieId) => {
+    if (!apiKey) {
+      throw new Error(
+        "This site was built without a Bungie API key. Add the VITE_API_KEY repository secret and redeploy."
+      );
+    }
     //TODO: create a better way of splitting this
     const [displayName, displayNameCode] = userBungieId.split("#");
     const data = JSON.stringify({
@@ -37,7 +46,6 @@ function CompetetiveStats() {
       displayNameCode,
     });
 
-    let crossSaveProfile;
     //TODO: deliberate if it's worth moving this to a dedicated backend.
     const config = {
       method: "post",
@@ -48,26 +56,36 @@ function CompetetiveStats() {
       },
       data: data,
     };
-    await axios(config)
-      .then((response) => {
-        crossSaveProfile =
-          response.data.Response[0].crossSaveOverride === 0
-            ? response.data.Response[0]
-            : response.data.Response.find((profile) => {
-                if (profile.crossSaveOverride === profile.membershipType)
-                  return profile.membershipType;
-              });
-        setPlayer({
-          bungieName: displayName,
-          bungieId: displayNameCode,
-          membershipId: crossSaveProfile.membershipId,
-          membershipType: crossSaveProfile.membershipType,
-          isPublic: crossSaveProfile.isPublic,
-        });
-      })
-      .catch(function (error) {
-        console.log(error);
-      });
+
+    let response;
+    try {
+      response = await axios(config);
+    } catch (error) {
+      console.error(error);
+      throw new Error(`Bungie API error: ${bungieErrorMessage(error)}`);
+    }
+
+    const profiles = response.data?.Response ?? [];
+    if (profiles.length === 0) {
+      throw new Error(
+        `No Destiny 2 account was found for ${userBungieId}. Check the name and the 4-digit code.`
+      );
+    }
+    // With cross save on, use the profile the account plays on.
+    const crossSaveProfile =
+      profiles[0].crossSaveOverride === 0
+        ? profiles[0]
+        : profiles.find(
+            (profile) => profile.crossSaveOverride === profile.membershipType
+          ) ?? profiles[0];
+
+    setPlayer({
+      bungieName: displayName,
+      bungieId: displayNameCode,
+      membershipId: crossSaveProfile.membershipId,
+      membershipType: crossSaveProfile.membershipType,
+      isPublic: crossSaveProfile.isPublic,
+    });
 
     return crossSaveProfile;
   };
@@ -91,7 +109,10 @@ function CompetetiveStats() {
         };
       })
       .catch(function (error) {
-        console.log(error);
+        console.error(error);
+        throw new Error(
+          `Could not load this player's characters: ${bungieErrorMessage(error)}`
+        );
       });
 
     return profileWithIds;
@@ -587,6 +608,10 @@ function CompetetiveStats() {
         })
         .then((payload) => {
           return finalizePGCRs(payload);
+        })
+        .catch((error) => {
+          console.error(error);
+          setinvalidText(<div className="text-danger">{error.message}</div>);
         })
         .finally(() => {
           setLoading(false);
