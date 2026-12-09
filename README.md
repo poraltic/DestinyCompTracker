@@ -2,6 +2,8 @@
 
 A web app that shows your recent competitive Crucible matches in Destiny 2, with the rank of every player in each game: your teammates and your opponents.
 
+**Live site:** [poraltic.github.io/DestinyCompTracker](https://poraltic.github.io/DestinyCompTracker/)
+
 Enter a Bungie ID (for example `Name#1234`) and the app pulls your match history from the official Bungie API. Each match opens to show both teams, the final score, and each player's competitive rank and division, kills, deaths, assists and K/D.
 
 ## Features
@@ -20,6 +22,7 @@ Enter a Bungie ID (for example `Name#1234`) and the app pulls your match history
 - **axios** for HTTP requests to the Bungie.net Platform API
 - **lodash** for sorting and batching
 - **ESLint** for linting
+- Deployed to **GitHub Pages** with **GitHub Actions**
 
 ## How it works
 
@@ -62,6 +65,10 @@ Other scripts:
 | `npm run build` | Builds the production site into `dist/` |
 | `npm run preview` | Serves the production build locally |
 | `npm run lint` | Runs ESLint |
+
+## Deployment
+
+Every push to `master` builds the site and publishes it to GitHub Pages through the workflow in `.github/workflows/deploy.yml`. The build reads the Bungie API key from the repository secret `VITE_API_KEY`.
 
 ## Roadmap
 
