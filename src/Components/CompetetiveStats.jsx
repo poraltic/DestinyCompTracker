@@ -7,6 +7,8 @@ import Container from "react-bootstrap/Container";
 import Row from "react-bootstrap/Row";
 import Col from "react-bootstrap/Col";
 import Accordion from "react-bootstrap/Accordion";
+import ToggleButton from "react-bootstrap/ToggleButton";
+import ToggleButtonGroup from "react-bootstrap/ToggleButtonGroup";
 import axios from "axios";
 import { API_CALLS } from "./helpers/API_CALLS";
 import Table from "react-bootstrap/Table";
@@ -606,6 +608,7 @@ function CompetetiveStats() {
               placeholder="Enter Bungie ID here"
               aria-label="bungieIdInput"
               type="text"
+              value={bungieId}
               pattern=".+#\d{4}$"
               onChange={(e) => {
                 setBungieId(e.target.value);
@@ -667,6 +670,7 @@ function CompetetiveStats() {
                 placeholder="Enter Bungie ID here..."
                 aria-label="bungieIdInput"
                 type="text"
+                value={bungieId}
                 pattern=".+#\d{4}$"
                 onChange={(e) => {
                   setBungieId(e.target.value);
@@ -680,7 +684,12 @@ function CompetetiveStats() {
                 Submit
               </Button>
             </InputGroup>
-            <ToggleButtonGroup type="radio" name="options">
+            <ToggleButtonGroup
+              type="radio"
+              name="options"
+              value={bungieId}
+              onChange={(value) => setBungieId(value)}
+            >
         <ToggleButton id="tbg-radio-1" value={'Purraltic#1665'}>
           Purraltic
         </ToggleButton>
