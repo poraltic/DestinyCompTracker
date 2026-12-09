@@ -558,19 +558,27 @@ function CompetetiveStats() {
         return (
           <Accordion.Item eventKey={index} key={index}>
             <Accordion.Header>
-              {PGCR.personalStanding === "Defeat" ? (
-                <div>
-                  <span className="text-danger">{PGCR.personalStanding}</span> -{" "}
-                  {PGCR.mapName} - {PGCR.modeName} -{" "}
-                  {new Date(PGCR.period).toLocaleString()}
-                </div>
-              ) : (
-                <div>
-                  <span className="text-success">{PGCR.personalStanding}</span>{" "}
-                  - {PGCR.mapName} - {PGCR.modeName} -{" "}
-                  {new Date(PGCR.period).toLocaleString()}
-                </div>
-              )}
+              <div>
+                <span
+                  className={
+                    PGCR.personalStanding === "Defeat"
+                      ? "text-danger"
+                      : "text-success"
+                  }
+                >
+                  {PGCR.personalStanding}
+                </span>
+                {/* Skip parts that are missing (for example a map that is not
+                    in compMapNames yet) so the header never shows "- -". */}
+                {[
+                  PGCR.mapName,
+                  PGCR.modeName,
+                  new Date(PGCR.period).toLocaleString(),
+                ]
+                  .filter(Boolean)
+                  .map((part) => ` - ${part}`)
+                  .join("")}
+              </div>
             </Accordion.Header>
             <Accordion.Body key={index + 100000}>
               <Row>{teamTables}</Row>
@@ -684,7 +692,7 @@ function CompetetiveStats() {
         </div>
       ) : (
         <Row className="mb-3">
-          <Col xs={3}>
+          <Col md={4} xl={3}>
             <Form.Label>
               Enter Bungie ID to see competitive crucible match history
             </Form.Label>
@@ -709,23 +717,27 @@ function CompetetiveStats() {
                 Submit
               </Button>
             </InputGroup>
+            {/* flex-wrap lets the preset buttons stack inside this narrow
+                column instead of spilling over the match list beside it. */}
             <ToggleButtonGroup
               type="radio"
               name="options"
+              size="sm"
+              className="d-flex flex-wrap mt-2"
               value={bungieId}
               onChange={(value) => setBungieId(value)}
             >
-        <ToggleButton id="tbg-radio-1" value={'Purraltic#1665'}>
-          Purraltic
-        </ToggleButton>
-        <ToggleButton id="tbg-radio-2" value={'TheGallopingKing#8269'}>
-          TheGallopingKing
-        </ToggleButton>
-      </ToggleButtonGroup>
+              <ToggleButton id="tbg-radio-1" value={"Purraltic#1665"}>
+                Purraltic
+              </ToggleButton>
+              <ToggleButton id="tbg-radio-2" value={"TheGallopingKing#8269"}>
+                TheGallopingKing
+              </ToggleButton>
+            </ToggleButtonGroup>
             {invalidText}
             {/* <div>TODO: This is placeholder until I can add in more text to describe what this website is and how to ask for bug issues to resolved </div> */}
           </Col>
-          <Col xs={9}>
+          <Col md={8} xl={9}>
             {loading ? (
               <div>
                 Loading <Spinner animation="border" size="sm" />
