@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Spinner from "react-bootstrap/Spinner";
 import Button from "react-bootstrap/Button";
 import Form from "react-bootstrap/Form";
@@ -15,6 +15,7 @@ import Table from "react-bootstrap/Table";
 import rankLevels from "./helpers/rankLevels";
 import compMapNames from "./helpers/compMapNames";
 import _ from "lodash";
+import useMediaQuery from "../hooks/useMediaQuery";
 
 //provide more details about code and reasoning behind specific code
 
@@ -26,7 +27,8 @@ function CompetetiveStats() {
   const [bungieId, setBungieId] = useState("");
   const [player, setPlayer] = useState({});
   const [loading, setLoading] = useState(false);
-  const mobileLayout = screen.width <= 800;
+  // Viewport width, not screen.width, so resizing or rotating switches layouts.
+  const mobileLayout = useMediaQuery("(max-width: 800px)");
   const regEx = new RegExp(/.+#\d{4}$/);
 
   // Turn a failed Bungie request into a message the user can read.
@@ -626,7 +628,6 @@ function CompetetiveStats() {
         });
     }
   };
-  useEffect(() => {}, [pgcrItems, player, screen.width]);
   return (
     <Container fluid="xs" className="py-4 px-3">
       {mobileLayout ? (
