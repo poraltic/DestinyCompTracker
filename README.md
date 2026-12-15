@@ -1,5 +1,7 @@
 # Destiny Comp Tracker
 
+[![CI](https://github.com/poraltic/DestinyCompTracker/actions/workflows/ci.yml/badge.svg)](https://github.com/poraltic/DestinyCompTracker/actions/workflows/ci.yml)
+
 A web app that shows your recent competitive Crucible matches in Destiny 2, with the rank of every player in each game: your teammates and your opponents.
 
 **Live site:** [poraltic.github.io/DestinyCompTracker](https://poraltic.github.io/DestinyCompTracker/)
@@ -22,7 +24,7 @@ Enter a Bungie ID (for example `Name#1234`) and the app pulls your match history
 - **axios** for HTTP requests to the Bungie.net Platform API
 - **lodash** for sorting and batching
 - **ESLint** for linting
-- Deployed to **GitHub Pages** with **GitHub Actions**
+- **GitHub Actions** for CI on pull requests and deployment to **GitHub Pages**
 
 ## How it works
 
@@ -67,6 +69,8 @@ Other scripts:
 | `npm run lint` | Runs ESLint |
 
 ## Deployment
+
+Every pull request is linted and built by `.github/workflows/ci.yml`, so a broken change shows up as a failed check before it is merged.
 
 Every push to `master` builds the site and publishes it to GitHub Pages through the workflow in `.github/workflows/deploy.yml`. The build reads the Bungie API key from the repository secret `VITE_API_KEY`.
 
