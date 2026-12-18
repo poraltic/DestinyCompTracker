@@ -12,7 +12,8 @@ import ToggleButtonGroup from "react-bootstrap/ToggleButtonGroup";
 import axios from "axios";
 import { API_CALLS } from "./helpers/API_CALLS";
 import Table from "react-bootstrap/Table";
-import rankLevels from "./helpers/rankLevels";
+import { parseCompetitiveRank } from "./helpers/competitiveRank";
+import { getModeName } from "./helpers/gameModes";
 import compMapNames from "./helpers/compMapNames";
 import _ from "lodash";
 
@@ -173,61 +174,17 @@ function CompetetiveStats() {
         "Content-Type": "application/json",
       },
     };
-    const rankId = "3696598664";
     const membershipId = playerEntry.player.destinyUserInfo.membershipId;
     const membershipType = playerEntry.player.destinyUserInfo.membershipType;
     const rankProgress = await axios({
       ...baseConfig,
       url: `${API_CALLS.COMMON_URL}/Destiny2/${membershipType}/Profile/${membershipId}/?components=CharacterProgressions,Profiles`,
     });
-    let progress;
-    let step;
-    try {
-      if (rankProgress.data.Response.characterProgressions.data) {
-        const characterId =
-          rankProgress.data.Response.profile.data.characterIds[0];
-        const rankLevel = rankLevels.Response.steps;
-        progress =
-          rankProgress.data.Response.characterProgressions.data[characterId]
-            .progressions[rankId].currentProgress;
-        step =
-          rankProgress.data.Response.characterProgressions.data[characterId]
-            .progressions[rankId].stepIndex;
-        const playerRank = rankLevel[step];
-        return {
-          progress,
-          rankDivision: playerRank.stepName,
-          rankIconSrc: `https://www.bungie.net${playerRank.icon}`,
-        };
-      } else {
-        return {
-          progress: "private",
-          rankDivision: "",
-          isPublic: false,
-        };
-      }
-    } catch (e) {
-      console.log(`ERROR: ${e}`);
-      console.log(playerEntry);
+    const rank = parseCompetitiveRank(rankProgress.data.Response);
+    if (!rank) {
+      console.warn("Unexpected rank data for", playerEntry.player.destinyUserInfo);
     }
-  };
-
-  const getModeName = (mode) => {
-    //TODO: add more game modes in the future
-    switch (mode) {
-      case 43:
-        return "Iron Banner Control";
-      case 89:
-        return "Competitive Collision (3v3 Control)";
-      case 71:
-        return "Competitive Clash (3v3)";
-      case 84:
-        return "Trials Of Osiris";
-      case 31:
-        return "Heavy Metal";
-      default:
-        return `tell lazy dev to add ${mode}`;
-    }
+    return rank ?? undefined;
   };
 
   const gatherPGCRs = async (profile) => {
