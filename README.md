@@ -13,6 +13,7 @@ Enter a Bungie ID (for example `Name#1234`) and the app pulls your match history
 - Shows each match's result, map, game mode and time, newest first
 - Shows each player's competitive rank, division and progress in Competitive modes
 - Handles private profiles with a clear message instead of failing
+- Remembers your last 5 Bungie IDs that matched an account and suggests them in the search box (stored only in your browser)
 - Separate layouts for desktop and mobile
 
 ## Tech stack
@@ -75,7 +76,6 @@ Every push to `master` builds the site and publishes it to GitHub Pages through 
 - Move Bungie API calls behind a small back end so the API key is never sent to the browser
 - Support more Crucible game modes
 - Split the main component into smaller components and a dedicated API module
-- Remember recently searched Bungie IDs
 
 ## Author
 
