@@ -10,6 +10,11 @@ import Accordion from "react-bootstrap/Accordion";
 import ToggleButton from "react-bootstrap/ToggleButton";
 import ToggleButtonGroup from "react-bootstrap/ToggleButtonGroup";
 import axios from "axios";
+import {
+  addRecentSearch,
+  loadRecentSearches,
+  saveRecentSearches,
+} from "./helpers/recentSearches";
 import { API_CALLS } from "./helpers/API_CALLS";
 import Table from "react-bootstrap/Table";
 import rankLevels from "./helpers/rankLevels";
@@ -22,6 +27,7 @@ function CompetetiveStats() {
   //maybe move this to a backend in the future
   const apiKey = import.meta.env.VITE_API_KEY;
   const [invalidText, setinvalidText] = useState(null);
+  const [recentSearches, setRecentSearches] = useState(loadRecentSearches);
   const [pgcrItems, setpgcrItems] = useState([]);
   const [bungieId, setBungieId] = useState("");
   const [player, setPlayer] = useState({});
@@ -590,6 +596,14 @@ function CompetetiveStats() {
     setpgcrItems(accordionItems);
   };
 
+  const rememberSearch = (id) => {
+    setRecentSearches((previous) => {
+      const next = addRecentSearch(previous, id);
+      saveRecentSearches(next);
+      return next;
+    });
+  };
+
   const handleClick = async () => {
     if (!regEx.test(bungieId)) {
       setinvalidText(
@@ -606,6 +620,8 @@ function CompetetiveStats() {
           return gatherPlayerData(bungieId);
         })
         .then((profile) => {
+          // The ID matched a real account, so offer it next time.
+          rememberSearch(bungieId);
           return gatherCharactersForPlayer(profile);
         })
         .then((profile) => {
@@ -643,6 +659,8 @@ function CompetetiveStats() {
               type="text"
               value={bungieId}
               pattern=".+#\d{4}$"
+              list="recent-bungie-ids"
+              autoComplete="off"
               onChange={(e) => {
                 setBungieId(e.target.value);
               }}
@@ -705,6 +723,8 @@ function CompetetiveStats() {
                 type="text"
                 value={bungieId}
                 pattern=".+#\d{4}$"
+                list="recent-bungie-ids"
+                autoComplete="off"
                 onChange={(e) => {
                   setBungieId(e.target.value);
                 }}
@@ -755,6 +775,12 @@ function CompetetiveStats() {
           </Col>
         </Row>
       )}
+      {/* Suggestions for the Bungie ID box in either layout. */}
+      <datalist id="recent-bungie-ids">
+        {recentSearches.map((id) => (
+          <option key={id} value={id} />
+        ))}
+      </datalist>
     </Container>
   );
 }
