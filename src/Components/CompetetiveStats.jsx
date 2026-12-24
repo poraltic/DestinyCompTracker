@@ -486,6 +486,15 @@ function CompetetiveStats() {
           ));
     }
   };
+  // Enter in the Bungie ID box searches, like the Submit button. Ignored while
+  // a search is running and while an IME is composing text.
+  const submitOnEnter = (e) => {
+    if (e.key === "Enter" && !e.nativeEvent.isComposing && !loading) {
+      e.preventDefault();
+      handleClick();
+    }
+  };
+
   const finalizePGCRs = (payload) => {
     const accordionItems = _.orderBy(payload.PGCRs, "period", "desc").map(
       (PGCR, index) => {
@@ -634,7 +643,7 @@ function CompetetiveStats() {
           <Form.Label>
             Enter Bungie ID to see competitive crucible match history
           </Form.Label>
-          <InputGroup hasValidation>
+          <InputGroup hasValidation onKeyDown={submitOnEnter}>
             <Form.Control
               required
               id="userBungieId"
@@ -696,7 +705,7 @@ function CompetetiveStats() {
             <Form.Label>
               Enter Bungie ID to see competitive crucible match history
             </Form.Label>
-            <InputGroup hasValidation>
+            <InputGroup hasValidation onKeyDown={submitOnEnter}>
               <Form.Control
                 required
                 id="userBungieId"
