@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Build archives (the Pages workflow builds and deploys dist/ itself)
+*.zip
